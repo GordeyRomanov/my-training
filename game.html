@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай степень</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            max-width: 520px;
+            margin: 50px auto;
+            padding: 0 20px;
+            background: #f9f9fb;
+            color: #222;
+        }
+        h1 { text-align: center; }
+        .card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+        }
+        #output {
+            background: #eef2ff;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            min-height: 28px;
+            margin-bottom: 18px;
+            color: #1e3a8a;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        input {
+            flex: 1;
+            padding: 10px 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            outline: none;
+        }
+        input:focus { border-color: #3b82f6; }
+        button {
+            padding: 10px 18px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #3b82f6;
+            color: white;
+            font-weight: 500;
+        }
+        button:hover { background: #2563eb; }
+        button.secondary { background: #e5e7eb; color: #111; }
+        button.secondary:hover { background: #d1d5db; }
+        #result {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 500;
+            min-height: 24px;
+        }
+        .ok { background: #dcfce7; color: #166534; }
+        .fail { background: #fee2e2; color: #991b1b; }
+        .score { text-align: center; margin-top: 14px; color: #666; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <h1>Угадай степень</h1>
+    <div class="card">
+        <div id="output">Нажмите «Новая игра»</div>
+
+        <div class="row">
+            <input id="base" type="number" placeholder="Основание (2 или 3)">
+            <input id="power" type="number" placeholder="Степень">
+        </div>
+
+        <div class="row">
+            <button onclick="check()">Проверить</button>
+            <button class="secondary" onclick="newGame()">Новая игра</button>
+        </div>
+
+        <div id="result"></div>
+        <div class="score" id="score">Правильно: 0 из 0</div>
+    </div>
+
+    <script>
+        let a = 0, b = 0;
+        let correct = 0, total = 0;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function newGame() {
+            a = Math.random() < 0.5 ? 2 : 3;
+            b = a === 2 ? randInt(1, 10) : randInt(1, 8);
+            const number = a ** b;
+
+            document.getElementById("output").textContent = "Число: " + number;
+            document.getElementById("result").textContent = "";
+            document.getElementById("result").className = "";
+            document.getElementById("base").value = "";
+            document.getElementById("power").value = "";
+            document.getElementById("base").focus();
+        }
+
+        function check() {
+            const resultEl = document.getElementById("result");
+
+            if (a === 0) {
+                resultEl.textContent = "Сначала нажмите «Новая игра»";
+                resultEl.className = "fail";
+                return;
+            }
+
+            const baseVal = document.getElementById("base").value;
+            const powerVal = document.getElementById("power").value;
+
+            if (baseVal === "" || powerVal === "") {
+                resultEl.textContent = "Введите оба числа";
+                resultEl.className = "fail";
+                return;
+            }
+
+            const base = parseInt(baseVal, 10);
+            const power = parseInt(powerVal, 10);
+
+            total++;
+            if (base === a && power === b) {
+                resultEl.textContent = "Верно! :)";
+                resultEl.className = "ok";
+                correct++;
+            } else {
+                resultEl.textContent = `Ноу ноу!! :( Это ${a} в степени ${b}`;
+                resultEl.className = "fail";
+            }
+
+            document.getElementById("score").textContent = `Правильно: ${correct} из ${total}`;
+        }
+
+        document.getElementById("base").addEventListener("keydown", e => {
+            if (e.key === "Enter") document.getElementById("power").focus();
+        });
+
+        document.getElementById("power").addEventListener("keydown", e => {
+            if (e.key === "Enter") check();
+        });
+
+        newGame();
+    </script>
+</body>
+</html>
